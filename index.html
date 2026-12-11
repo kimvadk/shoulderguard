@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShoulderGuard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Стартовый экран -->
+  <main id="startScreen" class="start">
+    <h1>ShoulderGuard</h1>
+    <p class="lead">
+      ShoulderGuard hides your private note when someone looks over your shoulder, when you step away,
+      or when someone else takes your seat. Your video never leaves your computer.
+    </p>
+
+    <button id="startButton" class="primary">Start camera</button>
+
+    <div id="setup" hidden>
+      <div id="setupCamera" class="camera large">
+        <canvas id="canvas" width="640" height="360"></canvas>
+      </div>
+      <p>Sit alone in front of the camera, look straight at it and press the button.</p>
+      <button id="enrollButton" class="primary" disabled>This is me</button>
+    </div>
+
+    <p id="startMessage" class="message" role="status"></p>
+  </main>
+
+  <!-- Основной экран -->
+  <main id="mainScreen" class="app" hidden>
+    <header>
+      <h1>ShoulderGuard</h1>
+      <span id="status" class="status hidden-state" role="status">Hidden</span>
+    </header>
+
+    <section class="note-area">
+      <label for="note">Your private note</label>
+      <div id="noteBox" class="note-box concealed">
+        <textarea id="note" placeholder="Type or paste something private…"
+                  spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                  data-gramm="false" inert></textarea>
+        <div class="cover">
+          <strong id="reasonTitle">Hidden</strong>
+          <span id="reasonText"></span>
+        </div>
+      </div>
+      <p class="small">The note stays in this tab’s memory only. Reloading the page erases it.</p>
+    </section>
+
+    <aside>
+      <div id="mainCamera" class="camera"></div>
+
+      <section class="card">
+        <h2>Peek report</h2>
+        <dl class="report">
+          <div><dt>Times someone peeked</dt><dd id="peekCount">0</dd></div>
+          <div><dt>Seconds watched</dt><dd id="peekSeconds">0</dd></div>
+        </dl>
+      </section>
+
+      <button id="rescanButton" disabled>Scan my face again</button>
+      <p id="mainMessage" class="message" role="status"></p>
+
+      <button id="debugButton" aria-expanded="false" aria-controls="debug">Debug</button>
+      <section id="debug" class="card" hidden>
+        <p>Faces in view: <b id="faceCount">0</b></p>
+        <ul id="faceList"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <video id="video" playsinline muted hidden></video>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
