@@ -1,22 +1,46 @@
 // Всё, что видно на экране: надписи, экраны, отчёт. Решений о защите здесь нет.
+import { CONFIG } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 
 // Причины, по которым заметка скрыта: заголовок и пояснение
 const REASONS = {
-  looking: ["Someone is looking", "Your note will come back when they look away."],
-  away: ["You’re not in the frame", "Come back and your note will reappear."],
-  notYou: ["This isn’t you", "Only the person who pressed “This is me” can see the note."],
-  checking: ["Checking it’s you…", "Look at the camera for a moment."],
-  scanning: ["Scanning your face…", "Look straight at the camera."],
-  noCamera: ["Camera stopped", "Check your camera. Your note will stay hidden until the picture is back."],
+  looking: ["Someone is looking", "Your note will come back when they look away"],
+  away: ["You’re not in the frame", "Come back and your note will reappear"],
+  notYou: ["This isn’t you", "Only the person who pressed “This is me” can see the note"],
+  checking: ["Checking it’s you…", "Look at the camera for a moment"],
+  scanning: ["Scanning your face…", "Keep looking at camera"],
+  noCamera: ["Camera stopped", "Check your camera. Your note will stay hidden until the picture is back"],
 };
 
 let messageUntil = 0; // до какого момента не стирать сообщение
 let shownReason; // что сейчас показано (пока ничего)
 let noteHadFocus = false;
+// Пока заметка скрыта, её текст лежит здесь, а не в поле на странице
+let hiddenNote = null;
+
+// Экран «This is me» превращается в экран сканирования и обратно.
+// Ход сканирования узнаём из сообщения, которое присылает app.js
+function showScanning(text) {
+  const match = text.match(/^Scanning your face: (\d+) of (\d+)/);
+  const total = match ? Number(match[2]) : 5;
+  const current = match ? Math.min(Number(match[1]) + 1, total) : 0;
+
+  $("setup").classList.toggle("scanning", Boolean(match));
+  $("progress").hidden = !match;
+  $("setupTitle").textContent = match ? "Scanning your face" : "Set up your face check";
+  $("setupText").textContent = match
+    ? "Keep looking at camera"
+    : "Sit alone in front of the camera and look straight at it";
+  $("progressText").textContent = match ? `Scan ${current} of ${total}` : "";
+  $("progressFill").style.width = `${(current / total) * 100}%`;
+  const bar = $("progress").querySelector(".bar");
+  bar.setAttribute("aria-valuenow", current);
+  bar.setAttribute("aria-valuemax", total);
+}
 
 export function showMessage(text, ms = 3000) {
+  showScanning(text);
   $("startMessage").textContent = text;
   $("mainMessage").textContent = text;
   messageUntil = performance.now() + ms;
@@ -37,29 +61,71 @@ export function showMainScreen() {
   $("mainScreen").hidden = false;
 }
 
+let buttonsAllowed = false; // app.js разрешает нажимать кнопки
+let faceInOval = false; // лицо стоит в овале
+
+const updateEnrollButton = () => ($("enrollButton").disabled = !(buttonsAllowed && faceInOval));
+
 export function setButtons(enabled) {
-  $("enrollButton").disabled = !enabled;
-  $("rescanButton").disabled = !enabled;
+  buttonsAllowed = Boolean(enabled);
+  $("rescanButton").disabled = !buttonsAllowed;
+  updateEnrollButton();
+}
+
+// Где сейчас лица. boxes — рамки в пикселях кадра, frame — размер кадра.
+// Нужно только для кнопки «This is me»
+export function showFaces(boxes, frame) {
+  if ($("setup").hidden || $("startScreen").hidden) return;
+
+  // Переводим рамку в координаты окна камеры (820×460), кадр в нём обрезан по краям
+  const scale = Math.max(820 / frame.width, 460 / frame.height);
+  const hint = () => {
+    if (boxes.length === 0) return "Put your face inside the oval";
+    if (boxes.length > 1) return "Only one person should be in view";
+    const [box] = boxes;
+    const x = (box.x + box.width / 2) * scale + (820 - frame.width * scale) / 2;
+    const y = (box.y + box.height / 2) * scale + (460 - frame.height * scale) / 2;
+    const size = (box.height * scale) / 302; // 302 — высота овала
+    if (size < CONFIG.ovalMinFace) return "Move closer to the camera";
+    if (size > CONFIG.ovalMaxFace) return "Move a little further away";
+    if (Math.hypot((x - 410) / 110, (y - 230) / 151) > CONFIG.ovalMaxOffset) {
+      return "Put your face inside the oval";
+    }
+    return "";
+  };
+  const text = hint();
+  faceInOval = text === "";
+  if ($("ovalHint").textContent !== text) $("ovalHint").textContent = text;
+  updateEnrollButton();
 }
 
 // reason = null — заметка видна, иначе одна из причин выше
-export function setProtection(reason, blurStrength) {
+export function setProtection(reason) {
   if (reason === shownReason) return;
   const note = $("note");
   const box = $("noteBox");
   const hide = reason !== null;
-  const wasHidden = box.classList.contains("concealed");
-
-  box.style.setProperty("--blur", `${blurStrength}px`);
   box.classList.toggle("concealed", hide);
+  $("mainScreen").dataset.state = hide ? "hidden" : "protected";
 
-  // Скрытую заметку нельзя ни редактировать, ни скопировать
-  if (hide && !wasHidden) {
+  // Скрытую заметку нельзя ни редактировать, ни скопировать.
+  // Её текст убираем из поля совсем, а при показе возвращаем на место
+  if (hide && !hiddenNote) {
+    // Курсор и прокрутку запоминаем до того, как снимем выделение
+    const { value, selectionStart, selectionEnd, scrollTop } = note;
+    hiddenNote = { value, selectionStart, selectionEnd, scrollTop };
     noteHadFocus = document.activeElement === note;
+    note.value = "";
     window.getSelection().removeAllRanges();
   }
   note.inert = hide;
-  if (!hide && wasHidden && noteHadFocus) note.focus();
+  if (!hide && hiddenNote) {
+    note.value = hiddenNote.value;
+    if (noteHadFocus) note.focus();
+    note.setSelectionRange(hiddenNote.selectionStart, hiddenNote.selectionEnd);
+    note.scrollTop = hiddenNote.scrollTop;
+    hiddenNote = null;
+  }
 
   $("status").textContent = hide ? "Hidden" : "Protected";
   $("status").className = `status ${hide ? "hidden-state" : "safe-state"}`;

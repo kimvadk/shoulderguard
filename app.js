@@ -228,6 +228,8 @@ function processFrame(faceFinder) {
     };
   });
   visibleFaces = faces;
+  // Экрану нужно знать, где лицо, чтобы включить «This is me» только для лица в овале
+  ui.showFaces(faces.map((face) => face.box), canvas);
 
   // Хозяин — тот, чьё лицо совпало с отпечатком. Все остальные — посторонние
   const { state, index } = owner.update(faces.map((face) => face.box), now);

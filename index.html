@@ -3,26 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>ShoulderGuard</title>
+  <!-- Тёмный фон сразу, чтобы страница не мигала белым -->
+  <style>html { background: #0b1220; }</style>
+  <!-- display=block: пока шрифт грузится, текст не показывается другим шрифтом -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Kadwa:wght@400;700&display=block">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Стартовый экран -->
   <main id="startScreen" class="start">
-    <h1>ShoulderGuard</h1>
-    <p class="lead">
-      ShoulderGuard hides your private note when someone looks over your shoulder, when you step away,
-      or when someone else takes your seat. Your video never leaves your computer.
-    </p>
+    <div id="intro">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 600 540">
+          <path fill="none" stroke="currentColor" stroke-width="32" stroke-linejoin="round" stroke-linecap="round"
+                d="M295 68 C345 108 420 133 485 135 V240 C485 345 420 412 295 476 C170 412 105 345 105 240 V135 C170 133 245 108 295 68 Z"/>
+          <circle cx="296" cy="243" r="45" fill="currentColor"/>
+          <path stroke="currentColor" stroke-width="35" stroke-linecap="round" d="M294 260 V322"/>
+        </svg>
+      </div>
+      <h1 class="brand">ShoulderGuard</h1>
+      <p class="lead">Hides your private note when someone looks over your shoulder</p>
 
-    <button id="startButton" class="primary">Start camera</button>
+      <ul class="features">
+        <li>
+          <svg viewBox="0 0 50 50" aria-hidden="true">
+            <rect x="11" y="13" width="40" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="4" transform="translate(-6 -1)"/>
+            <path stroke="currentColor" stroke-width="4" d="M0 48 H50"/>
+          </svg>
+          Camera stays on your device
+        </li>
+        <li>
+          <svg viewBox="0 0 50 40" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"
+                  d="M4 20 C10 8 17 4 25 4 C33 4 40 8 46 20 C40 32 33 36 25 36 C17 36 10 32 4 20 Z"/>
+            <circle cx="25" cy="20" r="9" fill="currentColor"/>
+          </svg>
+          Spots eyes over your shoulder
+        </li>
+        <li>
+          <svg viewBox="0 0 54 44" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13 L3 22 C10 33 18 37 27 37 C30 37 33 36.5 36 35.5"/>
+              <path d="M20 8 C22 7.4 24 7 27 7 C36 7 44 11 51 22 L44 31"/>
+              <path d="M28 14.5 C32 14.5 35 17 35 23 M19 22 C19 27 22 30 27 30"/>
+              <path d="M9 4 L45 40"/>
+            </g>
+          </svg>
+          Hides your note instantly
+        </li>
+      </ul>
 
+      <button id="startButton" class="primary">Start camera</button>
+    </div>
+
+    <!-- «This is me» и сканирование: один экран, два вида -->
     <div id="setup" hidden>
+      <h1 id="setupTitle">Set up your face check</h1>
+      <p id="setupText" class="lead">Sit alone in front of the camera and look straight at it</p>
       <div id="setupCamera" class="camera large">
         <canvas id="canvas" width="640" height="360"></canvas>
+        <svg class="guides" viewBox="0 0 820 460" aria-hidden="true">
+          <!-- Всё вокруг овала закрыто фоном: камера видна только внутри -->
+          <path class="shade" fill-rule="evenodd"
+                d="M-2 -2 H822 V462 H-2 Z M410 79 A110 151 0 1 1 410 381 A110 151 0 1 1 410 79 Z"/>
+          <path class="corners" d="M27.5 70 V27.5 H70 M750 27.5 H792.5 V70 M792.5 390 V432.5 H750 M70 432.5 H27.5 V390"/>
+          <ellipse class="oval" cx="410" cy="230" rx="110" ry="151"/>
+          <!-- Сплошная линия, которая «обегает» овал, когда начинается сканирование -->
+          <path class="ring" pathLength="1"
+                d="M410 79 A110 151 0 1 1 410 381 A110 151 0 1 1 410 79 Z"/>
+        </svg>
       </div>
-      <p>Sit alone in front of the camera, look straight at it and press the button.</p>
       <button id="enrollButton" class="primary" disabled>This is me</button>
+      <div id="progress" hidden>
+        <div class="bar" role="progressbar" aria-label="Face scan" aria-valuemin="0" aria-valuemax="5">
+          <div id="progressFill"></div>
+        </div>
+        <p id="progressText"></p>
+      </div>
+      <p class="privacy">Your face data never leaves this tab</p>
+      <p id="ovalHint" class="message" role="status"></p>
     </div>
 
     <p id="startMessage" class="message" role="status"></p>
@@ -31,39 +94,46 @@
   <!-- Основной экран -->
   <main id="mainScreen" class="app" hidden>
     <header>
-      <h1>ShoulderGuard</h1>
+      <h1 class="brand">ShoulderGuard</h1>
       <span id="status" class="status hidden-state" role="status">Hidden</span>
     </header>
 
-    <section class="note-area">
+    <div id="noteBox" class="note-box concealed">
       <label for="note">Your private note</label>
-      <div id="noteBox" class="note-box concealed">
-        <textarea id="note" placeholder="Type or paste something private…"
-                  spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
-                  data-gramm="false" inert></textarea>
-        <div class="cover">
-          <strong id="reasonTitle">Hidden</strong>
-          <span id="reasonText"></span>
-        </div>
+      <textarea id="note" placeholder="Type or paste something private…" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+                data-gramm="false" inert></textarea>
+      <div class="cover">
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <svg class="eye-off" viewBox="0 0 108 96" aria-hidden="true">
+          <defs>
+            <mask id="slash">
+              <rect width="108" height="96" fill="#fff"/>
+              <path stroke="#000" stroke-width="25" d="M0 104 L108 -2"/>
+            </mask>
+          </defs>
+          <path fill="currentColor" mask="url(#slash)"
+                d="M0 48 C14 29 33 18 54 18 C75 18 94 29 108 48 C94 67 75 78 54 78 C33 78 14 67 0 48 Z M54 25 C41 25 30 35 30 48 C30 61 41 71 54 71 C67 71 78 61 78 48 C78 35 67 25 54 25 Z"/>
+          <path stroke="currentColor" stroke-width="11" stroke-linecap="round" d="M11.5 90 L96.5 6"/>
+        </svg>
+        <strong id="reasonTitle">Hidden</strong>
+        <span id="reasonText"></span>
       </div>
-      <p class="small">The note stays in this tab’s memory only. Reloading the page erases it.</p>
-    </section>
+    </div>
 
     <aside>
       <div id="mainCamera" class="camera"></div>
 
-      <section class="card">
+      <section class="card report">
         <h2>Peek report</h2>
-        <dl class="report">
-          <div><dt>Times someone peeked</dt><dd id="peekCount">0</dd></div>
-          <div><dt>Seconds watched</dt><dd id="peekSeconds">0</dd></div>
+        <dl>
+          <div><dt>Times</dt><dd id="peekCount">0</dd></div>
+          <div><dt>Seconds</dt><dd id="peekSeconds">0</dd></div>
         </dl>
       </section>
 
       <button id="rescanButton" disabled>Scan my face again</button>
-      <p id="mainMessage" class="message" role="status"></p>
-
       <button id="debugButton" aria-expanded="false" aria-controls="debug">Debug</button>
+      <p id="mainMessage" class="message" role="status"></p>
       <section id="debug" class="card" hidden>
         <p>Faces in view: <b id="faceCount">0</b></p>
         <ul id="faceList"></ul>

@@ -1,17 +1,26 @@
-/* Внешний вид сайта. Когда будет дизайн из Figma, меняется в основном этот файл. */
+/* Внешний вид по макетам из папки design (1920×1080).
+
+   Все размеры записаны как «пиксели макета × --u».
+   На экране 1920×1080 --u равна 1px, на меньшем экране всё пропорционально уменьшается. */
 
 :root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --text: #17191c;
-  --muted: #5f6670;
-  --border: #dde0e5;
-  --accent: #2952e3;
-  --safe: #0f7b3f;
-  --safe-bg: #e3f5ea;
-  --danger: #b42318;
-  --danger-bg: #fdeceb;
-  --radius: 12px;
+  --u: clamp(0.6px, min(0.052083vw, 0.092593vh), 1px);
+
+  --bg: #0b1220;
+  --card: #131c2e;
+  --camera: #1e2a42;
+  --text: #ffffff;
+  --muted: #8592a7;
+  --corner: #828fa6;
+  --bar: #374254;
+  --green: #2dd4a0;
+  --green-bg: #102f33;
+  --red: #ff4d5e;      /* рамки */
+  --red-text: #ea4759; /* текст и значок */
+  --red-bg: #371d2b;
+  --fade: 0.2s ease;
+
+  --title: "Kadwa", serif;
 }
 
 * { box-sizing: border-box; }
@@ -19,132 +28,443 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.5 system-ui, sans-serif;
+  font-family: "Instrument Sans", sans-serif;
 }
 
-h1 { margin: 0; font-size: 28px; }
-h2 { margin: 0 0 8px; font-size: 16px; }
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
 
 button {
-  font: inherit;
-  padding: 8px 16px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--text);
+  font-family: inherit;
+  font-weight: 500;
+  border: 0;
   cursor: pointer;
-}
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  padding: 12px 28px;
+  color: var(--text);
 }
 button:disabled { opacity: 0.5; cursor: default; }
+button { transition: background-color var(--fade), color var(--fade), opacity var(--fade), transform 0.1s ease; }
+button:not(:disabled):active { transform: scale(0.97); }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
 
-.message { color: var(--muted); min-height: 1.5em; }
-.small { color: var(--muted); font-size: 14px; }
-
-/* Стартовый экран */
-.start {
-  max-width: 560px;
+button.primary {
+  display: block;
   margin: 0 auto;
-  padding: 64px 20px;
-  text-align: center;
+  background: var(--green);
+  color: #000;
 }
-.lead { font-size: 18px; color: var(--muted); margin: 16px 0 32px; }
 
-/* Окно камеры */
+.brand { font-family: var(--title); font-weight: 700; }
+
+/* ---------- Стартовый экран ---------- */
+
+.start { text-align: center; padding: 0 16px calc(24 * var(--u)); }
+
+#intro { padding-top: calc(80 * var(--u)); }
+
+.badge {
+  width: calc(149 * var(--u));
+  height: calc(149 * var(--u));
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--green-bg);
+  color: var(--green);
+  position: relative;
+}
+.badge svg {
+  position: absolute;
+  left: calc(24.5 * var(--u));
+  top: calc(29.5 * var(--u));
+  width: calc(100 * var(--u));
+  height: calc(90 * var(--u));
+}
+
+#intro .brand {
+  margin-top: calc(46 * var(--u));
+  font-size: min(calc(83.3 * var(--u)), 12vw);
+  line-height: calc(100 * var(--u));
+}
+
+#intro .lead {
+  margin-top: calc(9 * var(--u));
+  color: var(--muted);
+  font-size: calc(41.6 * var(--u));
+  line-height: calc(50 * var(--u));
+}
+
+.features {
+  width: min(calc(869 * var(--u)), 100%);
+  margin: calc(58 * var(--u)) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(24.5 * var(--u));
+  text-align: left;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: calc(21 * var(--u));
+  min-height: calc(100 * var(--u));
+  padding: 8px calc(20 * var(--u)) 8px calc(27 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--card);
+  font-size: calc(36 * var(--u));
+  font-weight: 500;
+}
+.features svg { flex: none; width: calc(50 * var(--u)); color: var(--green); }
+
+#startButton {
+  margin-top: calc(59 * var(--u));
+  width: calc(404 * var(--u));
+  height: calc(100 * var(--u));
+  border-radius: calc(30 * var(--u));
+  font-size: calc(38.4 * var(--u));
+}
+
+/* ---------- «This is me» и сканирование ---------- */
+
+/* Пока открыт этот экран, стартовый не виден */
+.start:has(#setup:not([hidden])) #intro { display: none; }
+
+#setup { padding-top: calc(88 * var(--u)); }
+
+#setup h1 {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: min(calc(72 * var(--u)), 8vw);
+  line-height: calc(100 * var(--u));
+}
+#setup .lead {
+  margin-top: calc(20 * var(--u));
+  color: var(--muted);
+  font-size: calc(36 * var(--u));
+  line-height: calc(50 * var(--u));
+}
+
 .camera {
+  position: relative;
   overflow: hidden;
-  border-radius: var(--radius);
-  background: #222;
+  background: var(--camera);
   line-height: 0;
 }
-.camera canvas { width: 100%; height: auto; }
-.camera.large { margin: 0 auto; }
+.camera canvas { width: 100%; height: 100%; object-fit: cover; }
 
-/* Основной экран */
+.camera.large {
+  width: min(calc(820 * var(--u)), 100%);
+  aspect-ratio: 820 / 460;
+  margin: calc(52 * var(--u)) auto 0;
+  border-radius: calc(23 * var(--u));
+}
+
+.guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.guides .corners {
+  fill: none;
+  stroke: var(--corner);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--fade);
+}
+.guides .shade { fill: var(--camera); }
+.guides .oval {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3;
+  stroke-dasharray: 11.5 11.2;
+  transition: opacity 0.5s ease 0.3s;
+}
+.guides .ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.scanning .guides .corners { stroke: var(--green); }
+.scanning .guides .oval { opacity: 0; }
+/* Сначала линия обегает овал, потом вокруг неё «дышит» свечение */
+.scanning .guides .ring {
+  opacity: 1;
+  animation:
+    draw 0.8s ease-in-out forwards,
+    glow 1.4s ease-in-out 0.8s infinite alternate;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes glow {
+  from { filter: drop-shadow(0 0 0 var(--green)); }
+  to { filter: drop-shadow(0 0 12px var(--green)); }
+}
+
+#enrollButton {
+  margin-top: calc(55 * var(--u));
+  width: calc(325 * var(--u));
+  height: calc(98 * var(--u));
+  border-radius: calc(28 * var(--u));
+  font-size: calc(32 * var(--u));
+}
+.scanning #enrollButton, .scanning #ovalHint { display: none; }
+#ovalHint { margin-top: 8px; }
+
+#progress { padding-top: calc(52 * var(--u)); }
+.bar {
+  width: min(calc(594 * var(--u)), 100%);
+  height: calc(23 * var(--u));
+  margin: 0 auto;
+  border-radius: 999px;
+  background: var(--camera);
+  overflow: hidden;
+}
+#progressFill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width var(--fade);
+}
+#progressText {
+  margin-top: calc(25 * var(--u));
+  font-size: calc(36 * var(--u));
+  font-weight: 500;
+  line-height: calc(50 * var(--u));
+}
+
+.privacy {
+  margin-top: calc(22 * var(--u));
+  color: var(--muted);
+  font-size: max(12px, calc(24 * var(--u)));
+  font-weight: 500;
+  line-height: calc(30 * var(--u));
+}
+.scanning .privacy { margin-top: calc(25 * var(--u)); }
+.start:has(.scanning) #startMessage { display: none; }
+
+.message { color: var(--muted); font-size: max(13px, calc(20 * var(--u))); }
+.message:empty { display: none; }
+#startMessage { max-width: 760px; margin: 12px auto 0; }
+
+/* ---------- Основной экран ---------- */
+
 .app {
   display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 20px 24px;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 32px 20px;
+  grid-template-columns: calc(1240 * var(--u)) calc(459 * var(--u));
+  grid-template-rows: auto 1fr;
+  column-gap: calc(47 * var(--u));
+  justify-content: center;
+  align-content: start;
+  padding: calc(84 * var(--u)) 0 calc(40 * var(--u));
 }
+
 .app header {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: calc(72 * var(--u));
+  margin-bottom: calc(28 * var(--u));
 }
+.app header .brand { font-size: calc(64 * var(--u)); line-height: calc(72 * var(--u)); padding-left: calc(1 * var(--u)); }
 
 .status {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-weight: 600;
-}
-.status.safe-state { background: var(--safe-bg); color: var(--safe); }
-.status.hidden-state { background: var(--danger-bg); color: var(--danger); }
-
-.note-area { display: flex; flex-direction: column; gap: 8px; }
-.note-area label { font-weight: 600; }
-.note-box {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-}
-#note {
-  display: block;
-  width: 100%;
-  height: 420px;
-  padding: 16px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  resize: none;
-}
-.cover {
-  position: absolute;
-  inset: 0;
-  display: none;
-  flex-direction: column;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 20px;
-  text-align: center;
-  background: rgb(255 255 255 / 55%);
+  width: calc(188 * var(--u));
+  height: calc(54 * var(--u));
+  border-radius: 999px;
+  font-size: calc(28 * var(--u));
+  font-weight: 500;
+  transition: background-color var(--fade), color var(--fade);
 }
-.cover strong { font-size: 22px; color: var(--danger); }
+.status.safe-state { background: var(--green-bg); color: var(--green); }
+.status.hidden-state { background: var(--red-bg); color: var(--red-text); }
 
-/* Заметка скрыта. Размытие включается сразу, без плавного перехода */
-.concealed #note { filter: blur(var(--blur, 10px)); user-select: none; }
-.concealed .cover { display: flex; }
-
-aside { display: flex; flex-direction: column; gap: 12px; }
-.card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+/* Карточка заметки: место и размер одинаковы в Protected и Hidden */
+.note-box {
+  position: relative;
+  height: calc(740 * var(--u));
+  border: 2px solid transparent;
+  border-radius: calc(20 * var(--u));
   background: var(--card);
-  padding: 12px 16px;
+  overflow: hidden;
+  transition: border-color var(--fade);
 }
-.report { margin: 0; }
-.report div { display: flex; justify-content: space-between; gap: 12px; }
-.report dd { margin: 0; font-weight: 700; }
-#mainMessage { margin: 0; font-size: 14px; }
-#mainMessage:empty { display: none; }
+.note-box:focus-within { border-color: var(--corner); }
+.note-box.concealed { border-color: var(--red); }
 
-#debug { font-size: 13px; }
-#debug ul { padding-left: 16px; }
-#debug li { white-space: pre-line; margin-bottom: 8px; }
-
-@media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
+.note-box label {
+  position: absolute;
+  left: calc(41 * var(--u) - 2px);
+  top: calc(40 * var(--u) - 2px);
+  color: var(--muted);
+  font-size: max(13px, calc(24 * var(--u)));
+  line-height: 1.25;
 }
+
+#note {
+  position: absolute;
+  inset: calc(96 * var(--u)) calc(16 * var(--u)) calc(24 * var(--u));
+  width: calc(100% - 32 * var(--u));
+  height: calc(100% - 120 * var(--u));
+  padding: 0 calc(23 * var(--u));
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, calc(28 * var(--u)));
+  line-height: 1.6;
+  transition: opacity var(--fade);
+}
+/* Скрытая заметка пропадает сразу, без плавного перехода.
+   Самого текста в поле в это время нет (см. ui.js) */
+.concealed #note { visibility: hidden; opacity: 0; transition: none; user-select: none; }
+
+.cover {
+  position: absolute;
+  inset: -2px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--fade), visibility var(--fade);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+.concealed .cover { visibility: visible; opacity: 1; pointer-events: auto; }
+
+.bars i {
+  position: absolute;
+  left: calc(40 * var(--u));
+  height: calc(39 * var(--u));
+  border-radius: 999px;
+  background: var(--bar);
+}
+.bars i:nth-child(1) { top: calc(106 * var(--u)); width: calc(824 * var(--u)); }
+.bars i:nth-child(2) { top: calc(170 * var(--u)); width: calc(669 * var(--u)); }
+.bars i:nth-child(3) { top: calc(234 * var(--u)); width: calc(600 * var(--u)); }
+
+.eye-off {
+  position: absolute;
+  left: calc(50% - 54 * var(--u));
+  top: calc(294 * var(--u));
+  width: calc(108 * var(--u));
+  height: calc(96 * var(--u));
+  color: var(--red-text);
+}
+#reasonTitle {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(396 * var(--u));
+  color: var(--red-text);
+  font-size: min(calc(83.3 * var(--u)), 7.5vw);
+  font-weight: 700;
+  line-height: calc(100 * var(--u));
+}
+#reasonText {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: calc(496 * var(--u));
+  color: var(--muted);
+  font-size: max(14px, calc(36 * var(--u)));
+  line-height: 1.4;
+}
+
+/* Правая колонка */
+aside { display: flex; flex-direction: column; gap: calc(23 * var(--u)); }
+
+#mainCamera {
+  height: calc(260 * var(--u));
+  flex: none;
+  border: 3px solid var(--red);
+  border-radius: calc(20 * var(--u));
+  background: var(--card);
+  transition: border-color var(--fade);
+}
+.app[data-state="protected"] #mainCamera { border-color: var(--green); }
+
+.card { border-radius: calc(20 * var(--u)); background: var(--card); }
+
+.report {
+  min-height: calc(188 * var(--u));
+  padding: calc(27 * var(--u)) calc(22 * var(--u)) calc(25 * var(--u));
+  color: var(--muted);
+  font-size: max(13px, calc(24 * var(--u)));
+}
+.report h2 { font-size: inherit; font-weight: 400; line-height: calc(44.5 * var(--u)); }
+.report dl div { display: flex; justify-content: space-between; line-height: calc(44.5 * var(--u)); }
+.report dd { color: var(--text); }
+
+#rescanButton {
+  height: calc(78 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--card);
+  font-size: max(14px, calc(28 * var(--u)));
+}
+#debugButton {
+  height: calc(56 * var(--u));
+  border: 1px solid #ffefef;
+  border-radius: calc(20 * var(--u));
+  background: transparent;
+  color: #636e81;
+  font-size: max(14px, calc(28 * var(--u)));
+}
+#debugButton:hover { color: var(--text); background: var(--card); }
+/* Пока Debug открыт, кнопка закрашена */
+#debugButton[aria-expanded="true"] { background: #ffefef; color: var(--bg); }
+
+/* Блок Debug плавно выезжает и так же плавно прячется */
+#debug {
+  transition: opacity 0.25s ease, transform 0.25s ease, display 0.25s allow-discrete;
+}
+#debug[hidden] { opacity: 0; transform: translateY(-12px); }
+@starting-style {
+  #debug:not([hidden]) { opacity: 0; transform: translateY(-12px); }
+}
+
+/* Длинный список прокручивается внутри блока. Страница не становится выше,
+   поэтому не появляется полоса прокрутки и ничего не сдвигается */
+#debug { max-height: calc(180 * var(--u)); overflow: auto; }
+#debug { padding: 12px 16px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+#debug li { white-space: pre-line; margin-top: 8px; }
+
+/* ---------- Узкие экраны и телефоны ---------- */
+
+@media (max-width: 1100px) {
+  :root { --u: 0.62px; }
+
+  #intro .lead, #setup .lead { line-height: 1.35; font-size: max(16px, calc(36 * var(--u))); }
+  #setup h1 { line-height: 1.3; }
+  #intro .brand { line-height: 1.2; }
+
+  .app {
+    grid-template-columns: minmax(0, 640px);
+    row-gap: 16px;
+    padding: 24px 16px;
+  }
+  .app header { height: auto; margin: 0; gap: 12px; }
+  .app header .brand { font-size: min(40px, 8vw); line-height: 1.3; }
+  .status { width: auto; padding: 0 16px; }
+
+  .note-box { height: max(360px, 56vh); }
+  .note-box label { top: 16px; left: 16px; }
+  #note { inset: 48px 0 12px; width: 100%; height: calc(100% - 60px); padding: 0 16px; }
+
+  .bars i { left: 16px; height: 22px; }
+  .bars i:nth-child(1) { top: 52px; width: 70%; }
+  .bars i:nth-child(2) { top: 86px; width: 57%; }
+  .bars i:nth-child(3) { top: 120px; width: 50%; }
+  .eye-off { top: 160px; left: calc(50% - 32px); width: 64px; height: 57px; }
+  #reasonTitle { top: 224px; font-size: min(36px, 7vw); line-height: 1.2; }
+  #reasonText { top: 274px; }
+
+  #debug { max-height: none; }
+  #mainCamera { height: auto; aspect-ratio: 453 / 254; }
+}
+
+/* Подсказка в пустом поле заметки */
+#note::placeholder { color: var(--muted); opacity: 0.7; }
