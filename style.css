@@ -466,5 +466,22 @@ aside { display: flex; flex-direction: column; gap: calc(23 * var(--u)); }
   #mainCamera { height: auto; aspect-ratio: 453 / 254; }
 }
 
+/* ---------- Телефон вертикально: высокое окно камеры с большим овалом ----------
+   Условие такое же, как в ui.js */
+@media (max-width: 600px) and (orientation: portrait) {
+  #setup { padding-top: 20px; }
+  #setup h1 { font-size: min(32px, 8vw); }
+  #setup .lead { margin-top: 6px; }
+  /* Высоту ограничиваем, чтобы кнопка помещалась на экране без прокрутки */
+  .camera.large {
+    width: min(100%, calc(55vh * 0.75));
+    width: min(100%, calc(55svh * 0.75));
+    aspect-ratio: 3 / 4;
+    margin-top: 14px;
+  }
+  #enrollButton { margin-top: 16px; }
+  #progress { padding-top: 20px; }
+}
+
 /* Подсказка в пустом поле заметки */
 #note::placeholder { color: var(--muted); opacity: 0.7; }

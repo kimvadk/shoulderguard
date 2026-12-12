@@ -72,23 +72,60 @@ export function setButtons(enabled) {
   updateEnrollButton();
 }
 
+// Размеры окна камеры и овала (в единицах рисунка SVG).
+// На компьютере окно широкое, на телефоне — вертикальное с большим овалом.
+// Условие для телефона такое же, как в style.css
+const phone = window.matchMedia("(max-width: 600px) and (orientation: portrait)");
+const WIDE = { width: 820, height: 460, rx: 110, ry: 151 };
+const TALL = { width: 600, height: 800, rx: 200, ry: 280 };
+const ovalShape = () => (phone.matches ? TALL : WIDE);
+
+// Рисуем затемнение, уголки и овал под нужные размеры
+function drawGuides() {
+  const { width: w, height: h, rx, ry } = ovalShape();
+  const [cx, cy] = [w / 2, h / 2];
+  const oval = `M${cx} ${cy - ry} A${rx} ${ry} 0 1 1 ${cx} ${cy + ry} A${rx} ${ry} 0 1 1 ${cx} ${cy - ry} Z`;
+  const guides = document.querySelector(".guides");
+  const set = (selector, name, value) => guides.querySelector(selector).setAttribute(name, value);
+  guides.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  set(".shade", "d", `M-2 -2 H${w + 2} V${h + 2} H-2 Z ${oval}`);
+  set(
+    ".corners",
+    "d",
+    `M27.5 70 V27.5 H70 M${w - 70} 27.5 H${w - 27.5} V70 ` +
+      `M${w - 27.5} ${h - 70} V${h - 27.5} H${w - 70} M70 ${h - 27.5} H27.5 V${h - 70}`
+  );
+  set(".oval", "cx", cx);
+  set(".oval", "cy", cy);
+  set(".oval", "rx", rx);
+  set(".oval", "ry", ry);
+  set(".ring", "d", oval);
+}
+drawGuides();
+phone.addEventListener("change", drawGuides);
+
 // Где сейчас лица. boxes — рамки в пикселях кадра, frame — размер кадра.
 // Нужно только для кнопки «This is me»
 export function showFaces(boxes, frame) {
   if ($("setup").hidden || $("startScreen").hidden) return;
 
-  // Переводим рамку в координаты окна камеры (820×460), кадр в нём обрезан по краям
-  const scale = Math.max(820 / frame.width, 460 / frame.height);
+  // Переводим рамку в координаты окна камеры, кадр в нём обрезан по краям
+  const { width, height, rx, ry } = ovalShape();
+  const scale = Math.max(width / frame.width, height / frame.height);
+  const limits = phone.matches
+    ? [CONFIG.phoneOvalMinFace, CONFIG.phoneOvalMaxFace, CONFIG.phoneOvalMaxOffset]
+    : [CONFIG.ovalMinFace, CONFIG.ovalMaxFace, CONFIG.ovalMaxOffset];
+  const [minFace, maxFace, maxOffset] = limits;
   const hint = () => {
     if (boxes.length === 0) return "Put your face inside the oval";
     if (boxes.length > 1) return "Only one person should be in view";
     const [box] = boxes;
-    const x = (box.x + box.width / 2) * scale + (820 - frame.width * scale) / 2;
-    const y = (box.y + box.height / 2) * scale + (460 - frame.height * scale) / 2;
-    const size = (box.height * scale) / 302; // 302 — высота овала
-    if (size < CONFIG.ovalMinFace) return "Move closer to the camera";
-    if (size > CONFIG.ovalMaxFace) return "Move a little further away";
-    if (Math.hypot((x - 410) / 110, (y - 230) / 151) > CONFIG.ovalMaxOffset) {
+    const x = (box.x + box.width / 2) * scale + (width - frame.width * scale) / 2;
+    const y = (box.y + box.height / 2) * scale + (height - frame.height * scale) / 2;
+    const size = (box.height * scale) / (2 * ry); // доля высоты овала
+    if (size < minFace) return "Move closer to the camera";
+    if (size > maxFace) return "Move a little further away";
+    if (Math.hypot((x - width / 2) / rx, (y - height / 2) / ry) > maxOffset) {
       return "Put your face inside the oval";
     }
     return "";
