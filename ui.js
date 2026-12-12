@@ -184,10 +184,11 @@ $("debugButton").addEventListener("click", () => {
   $("debugButton").setAttribute("aria-expanded", String(isDebugOpen()));
 });
 
-export function showDebug(descriptions) {
+export function showDebug(descriptions, camera) {
   $("faceCount").textContent = descriptions.length;
   $("faceList").replaceChildren(
-    ...descriptions.map((text) => {
+    // Последней строкой — что за картинку даёт камера (в число лиц не входит)
+    ...[...descriptions, ...(camera ? [camera] : [])].map((text) => {
       const item = document.createElement("li");
       item.textContent = text;
       return item;

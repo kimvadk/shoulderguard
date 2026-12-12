@@ -14,6 +14,7 @@ import {
 import { loadRecognizer } from "./recognizer.js";
 import { createPeekReport } from "./report.js";
 import * as ui from "./ui.js";
+import { openCamera, cameraInfo } from "./camera.js";
 
 // Библиотека и модель скачиваются из интернета при открытии страницы.
 // Само видео обрабатывается только в вашем браузере и никуда не отправляется.
@@ -46,10 +47,7 @@ let scores = []; // последние результаты проверок: { 
 
 async function startCamera() {
   ui.showMessage("Starting the camera… If your browser asks, press “Allow”.", Infinity);
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-    audio: false,
-  });
+  const stream = await openCamera();
   video.srcObject = stream;
   // Камера сообщила, что отключилась, — прячем заметку сразу
   for (const event of ["ended", "mute"]) {
@@ -245,7 +243,7 @@ function processFrame(faceFinder) {
 
   drawVideo();
   faces.forEach(drawFace);
-  if (ui.isDebugOpen()) ui.showDebug(faces.map(debugText));
+  if (ui.isDebugOpen()) ui.showDebug(faces.map(debugText), cameraInfo(video));
   ui.setButtons(describe && enrolling === null && (template === null || state === "present"));
 
   const strangerLooking = faces.some((face) => !face.isOwner && face.looking);
